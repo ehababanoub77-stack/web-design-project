@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 260">
+<rect width="190" height="260" rx="4" fill="#44283b"/>
+<path d="M13 13h164v234H13z" fill="none" stroke="#edc17e" stroke-width="1.5"/>
+<path d="M28 185V92a67 67 0 0 1 134 0v93" fill="#754459" stroke="#edc17e" stroke-width="2"/>
+<path d="M46 153v-40l49 16 49-16v40l-49 18z" fill="#edc17e"/>
+<path d="M95 129v42M54 123l32 11M104 134l32-11" fill="none" stroke="#754459" stroke-width="2"/>
+<text x="95" y="207" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#fff7e7">Campus Collection</text>
+<path d="M65 220h60" stroke="#edc17e"/>
+</svg>

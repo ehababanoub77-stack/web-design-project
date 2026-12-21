@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Request to borrow a book from the University Library and choose your pick-up date."
+    />
+    <meta name="theme-color" content="#342034" />
+    <title>Request a book | University Library</title>
+    <link rel="icon" href="/images/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/app.js" defer></script>
+  </head>
+  <body data-page="request">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/index.html" aria-label="University Library home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <path
+                d="M5 13 22 5l17 8v23H5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 32V17l10 4 10-4v15l-10 4Zm10-11v15M9 13l13 6 13-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>University Library<small>Campus collection</small></span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="/index.html">Home</a>
+          <a href="/books.html">Books</a>
+          <a href="/request.html" aria-current="page">Request</a>
+          <a href="/loans.html">My loans</a>
+          <a href="/about.html">About &amp; contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <div id="feedback" role="status" aria-live="polite"></div>
+
+      <div class="page-intro">
+        <div class="eyebrow"><span class="line"></span>BORROWING</div>
+        <h1>Request a book</h1>
+        <p>Enter your university details and choose a pick-up date within the next 7 days.</p>
+      </div>
+
+      <div class="panel narrow">
+        <form id="request-form" novalidate>
+          <label>
+            Full name
+            <input
+              name="name"
+              required
+              maxlength="150"
+              autocomplete="name"
+              placeholder="e.g. Lina Ahmed"
+            />
+          </label>
+          <label>
+            Email
+            <input
+              name="email"
+              type="email"
+              required
+              maxlength="190"
+              autocomplete="email"
+              placeholder="name@example.edu"
+            />
+          </label>
+          <label>
+            Phone (optional)
+            <input
+              name="phone"
+              type="tel"
+              maxlength="30"
+              autocomplete="tel"
+              placeholder="e.g. 01012345678"
+            />
+            <small class="hint">Add a phone number if you want to find your loans by phone later.</small>
+          </label>
+          <label>
+            Student ID
+            <input
+              name="student_id"
+              inputmode="numeric"
+              required
+              maxlength="30"
+              placeholder="Digits only, e.g. 10001"
+            />
+          </label>
+          <label>
+            Faculty
+            <input
+              name="faculty"
+              required
+              maxlength="120"
+              placeholder="e.g. Engineering"
+            />
+          </label>
+          <label>
+            Book
+            <select name="book_id" required>
+              <option value="">Select a book</option>
+            </select>
+          </label>
+          <label>
+            Pick-up date
+            <input name="loan_date" type="date" required />
+            <small id="pickup-help" class="hint">Choose a date within the next 7 days.</small>
+          </label>
+          <button class="button" type="submit">Submit request →</button>
+        </form>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>University Library</span>
+        <span>A campus resource for every reader.</span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,1119 @@
+{
+  "info": {
+    "name": "University Library API - MMD 302 Project 2",
+    "description": "Covers every University Library endpoint (books, members, loans, messages, statistics, overdue and error handling). Run the whole collection in order with the server and MySQL running; all temporary records are removed at the end.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "bookId",
+      "value": ""
+    },
+    {
+      "key": "memberId",
+      "value": ""
+    },
+    {
+      "key": "loanId",
+      "value": ""
+    },
+    {
+      "key": "messageId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// A fresh runId is created before the first request of every collection run.",
+          "if (pm.info.requestName === 'List books' || !pm.collectionVariables.get('runId')) {",
+          "  pm.collectionVariables.set('runId', String(Date.now()));",
+          "}",
+          "const d = new Date();",
+          "pm.collectionVariables.set('today', [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Books",
+      "item": [
+        {
+          "name": "List books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books",
+            "description": "GET /books - every book with its calculated available copies."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const books = pm.response.json();",
+                  "pm.test('Returns an array of books', function () { pm.expect(books).to.be.an('array'); });",
+                  "pm.test('Books include available copies', function () { pm.expect(books[0]).to.have.property('available'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/books",
+            "description": "POST /books - creates the book used by the loan requests below.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Postman Study Book\",\"author\":\"Test Author\",\"category\":\"Study\",\"copies\":3,\"cover_url\":\"/images/seeing.svg\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const book = pm.response.json();",
+                  "pm.test('Created book has an id and 3 available copies', function () { pm.expect(book.id).to.be.a('number'); pm.expect(book.available).to.eql(3); });",
+                  "pm.collectionVariables.set('bookId', String(book.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get book",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books/{{bookId}}",
+            "description": "GET /books/:id - single book used by the details page."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const book = pm.response.json();\npm.test('Book id matches', function () { pm.expect(String(book.id)).to.eql(pm.collectionVariables.get('bookId')); });",
+                  "pm.test('Title is correct', function () { pm.expect(book.title).to.eql('Postman Study Book'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update book",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/books/{{bookId}}",
+            "description": "PUT /books/:id - updates the book created above.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Postman Study Book (updated)\",\"author\":\"Test Author\",\"category\":\"Study\",\"copies\":4,\"cover_url\":\"/images/seeing.svg\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const book = pm.response.json();",
+                  "pm.test('Book was updated', function () { pm.expect(book.title).to.eql('Postman Study Book (updated)'); pm.expect(Number(book.copies)).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid book",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/books",
+            "description": "POST /books with invalid data returns 400 and an error message.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"title\":\"Bad copies\",\"author\":\"Test Author\",\"category\":\"Study\",\"copies\":-1,\"cover_url\":\"/images/seeing.svg\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns a readable error message', function () { pm.expect(pm.response.json().error).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Members",
+      "item": [
+        {
+          "name": "List members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/members"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns an array of members', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/members",
+            "description": "POST /members - creates the member used by the loan requests below.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Student\",\"email\":\"postman{{runId}}@example.edu\",\"student_id\":\"{{runId}}\",\"faculty\":\"Science\",\"phone\":\"01012345678\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const member = pm.response.json();",
+                  "pm.test('Created member has an id', function () { pm.expect(member.id).to.be.a('number'); });",
+                  "pm.collectionVariables.set('memberId', String(member.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get member",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/members/{{memberId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const member = pm.response.json();\npm.test('Member id matches', function () { pm.expect(String(member.id)).to.eql(pm.collectionVariables.get('memberId')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update member",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/members/{{memberId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Student\",\"email\":\"postman{{runId}}@example.edu\",\"student_id\":\"{{runId}}\",\"faculty\":\"Arts\",\"phone\":\"01012345678\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const member = pm.response.json();",
+                  "pm.test('Member was updated', function () { pm.expect(member.faculty).to.eql('Arts'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/members",
+            "description": "POST /members without an email returns 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"No Email\",\"student_id\":\"555\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns an error message', function () { pm.expect(pm.response.json().error).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject duplicate member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/members",
+            "description": "The email address and student ID must be unique.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Copycat Student\",\"email\":\"postman{{runId}}@example.edu\",\"student_id\":\"9{{runId}}\",\"faculty\":\"Arts\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns an error message', function () { pm.expect(pm.response.json().error).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Loans and statistics",
+      "item": [
+        {
+          "name": "Request loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/loans",
+            "description": "POST /loans - creates a requested loan for the new book and member.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Student\",\"email\":\"postman{{runId}}@example.edu\",\"phone\":\"01012345678\",\"student_id\":\"{{runId}}\",\"faculty\":\"Arts\",\"book_id\":\"{{bookId}}\",\"loan_date\":\"{{today}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const loan = pm.response.json();",
+                  "pm.test('New loan is requested', function () { pm.expect(loan.status).to.eql('requested'); });",
+                  "pm.collectionVariables.set('loanId', String(loan.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject incomplete loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/loans",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns an error message', function () { pm.expect(pm.response.json().error).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject loan with late pick-up date",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/loans",
+            "description": "Pick-up date must be today or within the next 7 days.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Student\",\"email\":\"postman{{runId}}@example.edu\",\"phone\":\"01012345678\",\"student_id\":\"{{runId}}\",\"faculty\":\"Arts\",\"book_id\":\"{{bookId}}\",\"loan_date\":\"2000-01-01\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Explains the pick-up date rule', function () { pm.expect(pm.response.json().error).to.match(/pick-up date/i); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List all loans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans",
+            "description": "GET /loans - used by the admin dashboard and Manage loans."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const loans = pm.response.json();",
+                  "pm.test('Returns an array including the new loan', function () { pm.expect(loans).to.be.an('array'); pm.expect(loans.some(function (l) { return String(l.id) === pm.collectionVariables.get('loanId'); })).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search loans by email or phone",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans?search={{runId}}",
+            "description": "GET /loans?search= - used by the My loans page."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const loans = pm.response.json();",
+                  "pm.test('Search returns the new loan', function () { pm.expect(loans.some(function (l) { return String(l.id) === pm.collectionVariables.get('loanId'); })).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter loans by status requested",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans?status=requested",
+            "description": "GET /loans?status= - status filter used by Manage loans."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const loans = pm.response.json();",
+                  "pm.test('Only requested loans are returned', function () { pm.expect(loans.length).to.be.above(0); pm.expect(loans.every(function (l) { return l.display_status === 'requested'; })).to.eql(true); });",
+                  "pm.test('Contains the new loan', function () { pm.expect(loans.some(function (l) { return String(l.id) === pm.collectionVariables.get('loanId'); })).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get loan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans/{{loanId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const loan = pm.response.json();",
+                  "pm.test('Loan details match', function () { pm.expect(String(loan.id)).to.eql(pm.collectionVariables.get('loanId')); pm.expect(loan.status).to.eql('requested'); pm.expect(loan.title).to.eql('Postman Study Book (updated)'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change loan status to borrowed",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/loans/{{loanId}}/status",
+            "description": "PATCH /loans/:id/status - used by admins to approve a request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"borrowed\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Loan is now borrowed', function () { pm.expect(result.ok).to.eql(true); pm.expect(result.status).to.eql('borrowed'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter loans by status borrowed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans?status=borrowed"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const loans = pm.response.json();",
+                  "pm.test('Contains the borrowed loan', function () { pm.expect(loans.some(function (l) { return String(l.id) === pm.collectionVariables.get('loanId') && l.display_status === 'borrowed'; })).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid loan status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/loans/{{loanId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"lost\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns an error message', function () { pm.expect(pm.response.json().error).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Overdue loans",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans/overdue",
+            "description": "GET /loans/overdue - past due loans that are not returned."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const loans = pm.response.json();",
+                  "pm.test('Returns an array of overdue loans', function () { pm.expect(loans).to.be.an('array'); });",
+                  "pm.test('Every row is overdue with at least one day late', function () { pm.expect(loans.every(function (l) { return l.display_status === 'overdue' && Number(l.days_late) >= 1; })).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard statistics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/stats",
+            "description": "GET /stats - SQL COUNT and SUM numbers for the dashboard cards."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const stats = pm.response.json();",
+                  "pm.test('All four statistics are numbers', function () { ['books', 'borrowed', 'overdue', 'members'].forEach(function (key) { pm.expect(stats[key]).to.be.a('number'); }); });",
+                  "pm.test('Statistics reflect the new records', function () { pm.expect(stats.books).to.be.at.least(1); pm.expect(stats.members).to.be.at.least(1); pm.expect(stats.borrowed).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Messages",
+      "item": [
+        {
+          "name": "Send message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/messages",
+            "description": "POST /messages - used by the contact form on About & contact.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Postman Student\",\"email\":\"postman{{runId}}@example.edu\",\"message\":\"Hello from the Postman collection {{runId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });",
+                  "const message = pm.response.json();",
+                  "pm.test('Created message has an id', function () { pm.expect(message.id).to.be.a('number'); });",
+                  "pm.collectionVariables.set('messageId', String(message.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/messages"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const messages = pm.response.json();",
+                  "pm.test('Returns an array containing the new message', function () { pm.expect(messages).to.be.an('array'); const found = messages.find(function (m) { return String(m.id) === pm.collectionVariables.get('messageId'); }); pm.expect(found).to.be.an('object'); pm.expect(Boolean(found.is_read)).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/messages",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"No Email\",\"message\":\"Missing email\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns an error message', function () { pm.expect(pm.response.json().error).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark message as read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/messages/{{messageId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"is_read\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const result = pm.response.json();",
+                  "pm.test('Message is marked read', function () { pm.expect(result.ok).to.eql(true); pm.expect(result.is_read).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List messages after marking read",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/messages"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "const messages = pm.response.json();",
+                  "pm.test('Read flag was saved in MySQL', function () { const found = messages.find(function (m) { return String(m.id) === pm.collectionVariables.get('messageId'); }); pm.expect(found).to.be.an('object'); pm.expect(Boolean(found.is_read)).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Cleanup (DELETE endpoints)",
+      "item": [
+        {
+          "name": "Delete loan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/loans/{{loanId}}",
+            "description": "DELETE /loans/:id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Deletion confirmed', function () { pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get deleted loan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/loans/{{loanId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Returns an error message', function () { pm.expect(pm.response.json().error).to.eql('Loan not found'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete message",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/messages/{{messageId}}",
+            "description": "DELETE /messages/:id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Deletion confirmed', function () { pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete book",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/books/{{bookId}}",
+            "description": "DELETE /books/:id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Deletion confirmed', function () { pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get deleted book",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books/{{bookId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Returns an error message', function () { pm.expect(pm.response.json().error).to.eql('Book not found'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete member",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/members/{{memberId}}",
+            "description": "DELETE /members/:id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Deletion confirmed', function () { pm.expect(pm.response.json().ok).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get deleted member",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/members/{{memberId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Returns an error message', function () { pm.expect(pm.response.json().error).to.eql('Member not found'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Error handling",
+      "item": [
+        {
+          "name": "Unknown route returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/route-not-found",
+            "description": "Any unknown route returns \"Route not found\" with status 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Returns Route not found', function () { pm.expect(pm.response.json().error).to.eql('Route not found'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid JSON body returns 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/messages",
+            "description": "Malformed JSON is rejected with 400 instead of crashing the server.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Broken JSON\",",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns a readable error message', function () { pm.expect(pm.response.json().error).to.eql('Invalid JSON body'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing book returns 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books/999999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('Returns Book not found', function () { pm.expect(pm.response.json().error).to.eql('Book not found'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

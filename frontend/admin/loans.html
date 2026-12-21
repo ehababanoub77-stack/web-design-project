@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Review borrowing requests, change loan status and delete loans." />
+    <meta name="theme-color" content="#342034" />
+    <title>Manage loans | University Library Management</title>
+    <link rel="icon" href="/images/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/app.js" defer></script>
+    <script src="/js/admin.js" defer></script>
+  </head>
+  <body data-page="admin-loans">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header admin-header">
+      <div class="header-inner">
+        <a class="brand" href="/admin/index.html" aria-label="University Library management home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <path d="M5 13 22 5l17 8v23H5Z" fill="none" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M12 32V17l10 4 10-4v15l-10 4Zm10-11v15M9 13l13 6 13-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>University Library<small>Management</small></span>
+        </a>
+        <nav aria-label="Management navigation">
+          <a href="/admin/index.html">Dashboard</a>
+          <a href="/admin/books.html">Books</a>
+          <a href="/admin/loans.html" aria-current="page">Loans</a>
+          <a href="/admin/members.html">Members</a>
+          <a href="/admin/messages.html">Messages</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <div id="feedback" role="status" aria-live="polite"></div>
+
+      <div class="page-intro">
+        <div class="eyebrow"><span class="line"></span>LIBRARY MANAGEMENT</div>
+        <h1>Manage loans</h1>
+        <p>Review borrowing requests, update their status and remove loans.</p>
+      </div>
+
+      <div class="filters">
+        <label for="status">
+          Filter by status
+          <select id="status">
+            <option value="">All statuses</option>
+            <option value="requested">requested</option>
+            <option value="borrowed">borrowed</option>
+            <option value="returned">returned</option>
+            <option value="overdue">overdue</option>
+            <option value="cancelled">cancelled</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="inline-note">
+        Overdue loans are highlighted in red with the number of days late. Only
+        <strong>requested</strong> loans can be cancelled by a student.
+      </p>
+      <div id="records" class="table-wrap"></div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>University Library</span>
+        <span>Library management</span>
+      </div>
+    </footer>
+  </body>
+</html>

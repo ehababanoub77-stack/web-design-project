@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Add, edit and delete books in the University Library catalogue." />
+    <meta name="theme-color" content="#342034" />
+    <title>Manage books | University Library Management</title>
+    <link rel="icon" href="/images/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/app.js" defer></script>
+    <script src="/js/admin.js" defer></script>
+  </head>
+  <body data-page="admin-books">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header admin-header">
+      <div class="header-inner">
+        <a class="brand" href="/admin/index.html" aria-label="University Library management home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <path d="M5 13 22 5l17 8v23H5Z" fill="none" stroke="currentColor" stroke-width="2" />
+              <path
+                d="M12 32V17l10 4 10-4v15l-10 4Zm10-11v15M9 13l13 6 13-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>University Library<small>Management</small></span>
+        </a>
+        <nav aria-label="Management navigation">
+          <a href="/admin/index.html">Dashboard</a>
+          <a href="/admin/books.html" aria-current="page">Books</a>
+          <a href="/admin/loans.html">Loans</a>
+          <a href="/admin/members.html">Members</a>
+          <a href="/admin/messages.html">Messages</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <div id="feedback" role="status" aria-live="polite"></div>
+
+      <div class="page-intro">
+        <div class="eyebrow"><span class="line"></span>LIBRARY MANAGEMENT</div>
+        <h1>Manage books</h1>
+        <p>Add new titles, edit existing records and remove books from the catalogue.</p>
+      </div>
+
+      <div class="split admin-split">
+        <section aria-labelledby="catalogue-heading">
+          <h2 id="catalogue-heading">Catalogue</h2>
+          <div id="records" class="table-wrap"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="form-title">
+          <h2 id="form-title">Add book</h2>
+          <form id="manage-form" novalidate>
+            <label>
+              Title
+              <input name="title" required maxlength="200" placeholder="Book title" />
+            </label>
+            <label>
+              Author
+              <input name="author" required maxlength="160" placeholder="Author name" />
+            </label>
+            <label>
+              Category
+              <input name="category" required maxlength="80" placeholder="e.g. Computing" />
+            </label>
+            <label>
+              Total copies
+              <input name="copies" type="number" min="0" max="1000" step="1" required placeholder="e.g. 3" />
+              <small class="hint">A whole number from 0 to 1000.</small>
+            </label>
+            <label>
+              Cover URL
+              <input
+                name="cover_url"
+                required
+                maxlength="255"
+                data-rule="cover-url"
+                placeholder="/images/seeing.svg"
+              />
+              <small class="hint">Use a local path such as /images/seeing.svg or a full https:// image link.</small>
+            </label>
+            <div class="form-actions">
+              <button class="button" type="submit" id="save-button">Save book</button>
+              <button class="button secondary" type="button" id="clear-form">Clear</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>University Library</span>
+        <span>Library management</span>
+      </div>
+    </footer>
+  </body>
+</html>

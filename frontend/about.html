@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="About the University Library: opening hours, services, contact details and contact form."
+    />
+    <meta name="theme-color" content="#342034" />
+    <title>About &amp; contact | University Library</title>
+    <link rel="icon" href="/images/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/app.js" defer></script>
+  </head>
+  <body data-page="about">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/index.html" aria-label="University Library home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <path
+                d="M5 13 22 5l17 8v23H5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 32V17l10 4 10-4v15l-10 4Zm10-11v15M9 13l13 6 13-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>University Library<small>Campus collection</small></span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="/index.html">Home</a>
+          <a href="/books.html">Books</a>
+          <a href="/request.html">Request</a>
+          <a href="/loans.html">My loans</a>
+          <a href="/about.html" aria-current="page">About &amp; contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <div id="feedback" role="status" aria-live="polite"></div>
+
+      <div class="page-intro">
+        <div class="eyebrow"><span class="line"></span>GET IN TOUCH</div>
+        <h1>About the library</h1>
+        <p>A campus space for learning, discovery and shared knowledge.</p>
+      </div>
+
+      <div class="split about-split">
+        <section class="panel">
+          <h2>Visit the library</h2>
+          <p>
+            Our collection supports students across all faculties, from the arts and design to
+            computing and science. Browse the catalogue online, request a book, and collect it
+            from the main desk on your chosen pick-up date.
+          </p>
+
+          <h3>Opening hours</h3>
+          <div class="table-wrap hours-table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Day</th>
+                  <th scope="col">Opening hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Sunday – Thursday</td>
+                  <td>9:00 AM – 5:00 PM</td>
+                </tr>
+                <tr>
+                  <td>Saturday</td>
+                  <td>10:00 AM – 2:00 PM</td>
+                </tr>
+                <tr>
+                  <td>Friday</td>
+                  <td>Closed</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>What you can do here</h3>
+          <ul class="feature-list">
+            <li>Search the catalogue by title, author, category or availability.</li>
+            <li>Request a book and choose a pick-up date within the next 7 days.</li>
+            <li>Borrow each book for 14 days from the pick-up date.</li>
+            <li>Track or cancel your requests online using My loans.</li>
+          </ul>
+
+          <h3>Contact details</h3>
+          <ul class="contact-list">
+            <li><strong>Email:</strong> <a href="mailto:library@university.edu">library@university.edu</a></li>
+            <li><strong>Phone:</strong> <a href="tel:+20212345678">+20 2 1234 5678</a></li>
+            <li><strong>Location:</strong> Main campus, Library Building, 2nd floor</li>
+          </ul>
+        </section>
+
+        <section class="panel">
+          <h2>Contact us</h2>
+          <p class="panel-intro">
+            Have a question about a loan or a suggestion for the collection? Send us a message.
+          </p>
+          <form id="contact-form" novalidate>
+            <label>
+              Name
+              <input name="name" required maxlength="150" autocomplete="name" placeholder="Your full name" />
+            </label>
+            <label>
+              Email
+              <input
+                name="email"
+                type="email"
+                required
+                maxlength="190"
+                autocomplete="email"
+                placeholder="name@example.edu"
+              />
+            </label>
+            <label>
+              Message
+              <textarea
+                name="message"
+                rows="5"
+                required
+                maxlength="5000"
+                placeholder="How can we help?"
+              ></textarea>
+            </label>
+            <button class="button" type="submit">Send message</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>University Library</span>
+        <span>A campus resource for every reader.</span>
+      </div>
+    </footer>
+  </body>
+</html>

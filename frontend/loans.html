@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Track your University Library borrowing requests by email or phone and cancel pending requests."
+    />
+    <meta name="theme-color" content="#342034" />
+    <title>My loans | University Library</title>
+    <link rel="icon" href="/images/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/app.js" defer></script>
+  </head>
+  <body data-page="loans">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/index.html" aria-label="University Library home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44">
+              <path
+                d="M5 13 22 5l17 8v23H5Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 32V17l10 4 10-4v15l-10 4Zm10-11v15M9 13l13 6 13-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </span>
+          <span>University Library<small>Campus collection</small></span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="/index.html">Home</a>
+          <a href="/books.html">Books</a>
+          <a href="/request.html">Request</a>
+          <a href="/loans.html" aria-current="page">My loans</a>
+          <a href="/about.html">About &amp; contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="container">
+      <div id="feedback" role="status" aria-live="polite"></div>
+
+      <div class="page-intro">
+        <div class="eyebrow"><span class="line"></span>LOAN TRACKING</div>
+        <h1>My loans</h1>
+        <p>Enter the email or phone used when you requested a book to see its status.</p>
+      </div>
+
+      <form id="lookup" class="filters lookup-form" novalidate>
+        <label for="loan-search">
+          Email or phone
+          <input
+            id="loan-search"
+            name="search"
+            required
+            maxlength="190"
+            autocomplete="off"
+            data-rule="email-or-phone"
+            placeholder="name@example.edu or 01012345678"
+          />
+        </label>
+        <button class="button" type="submit">Find my loans</button>
+      </form>
+
+      <p class="inline-note">
+        A request can be cancelled while its status is <strong>requested</strong>.
+      </p>
+      <div id="loans" class="table-wrap">
+        <p class="empty">Enter your email or phone above to see your loans.</p>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>University Library</span>
+        <span>A campus resource for every reader.</span>
+      </div>
+    </footer>
+  </body>
+</html>
